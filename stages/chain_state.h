@@ -208,8 +208,8 @@ class ChainState {
           case 0x0200:
             return block.cv_slider_alt(
                 i,
-                1.0f,
-                0.98f,
+                0.0f,
+                0.8f,
                 0.0f,
                 1.0f);
           // If in fast range, set slider range to 1 millisecond to ~2.2 seconds
@@ -217,12 +217,17 @@ class ChainState {
             return block.cv_slider_alt(
                 i,
                 0.0f,
-                0.6667f,
+                0.6f,
                 0.0f,
                 1.0f);
           // If in default range, retain slider range of 1 millisecond to 16 seconds
           default:
-            return block.cv_slider[i];
+            return block.cv_slider_alt(
+                i,
+                0.0f,
+                0.6667f,
+                0.0f,
+                1.0f);
       }
       case segment::TYPE_TURING:
         return block.cv_slider[i];

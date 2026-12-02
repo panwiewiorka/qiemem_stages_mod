@@ -285,13 +285,28 @@ void SegmentGenerator::ProcessDecayEnvelope(
   }
 }
 
+static float AttackDecayRateForRange(
+    float rate, segment::FreqRange range) {
+  switch (range) {
+    case segment::RANGE_SLOW:
+      return 0.8f * rate;
+    case segment::RANGE_FAST:
+      return 0.6f * rate;
+    default:
+      return 0.6667f * rate;
+  }
+}
+
 void SegmentGenerator::ProcessAttackDecayEnvelope(
     const GateFlags* gate_flags, SegmentGenerator::Output* out, size_t size) {
-  const bool zero_attack = parameters_[0].secondary <= 1.0f / 2048.0f;
+  const float attack_rate = AttackDecayRateForRange(
+      parameters_[0].secondary, segments_[0].range);
+  const bool zero_attack = attack_rate <= 1.0f / 2048.0f;
   const float attack_frequency =
-      RateToFrequency(parameters_[0].secondary);
+      RateToFrequency(attack_rate);
   const float decay_frequency =
-      RateToFrequency(local_parameters_[0].slider);
+      RateToFrequency(AttackDecayRateForRange(
+          local_parameters_[0].slider, segments_[0].range));
 
   while (size--) {
     // With retriggering off, gates during attack are ignored, while gates
